@@ -60,7 +60,7 @@ class MetadataService: ObservableObject {
             .decode(type: VideoMetadata.self, decoder: JSONDecoder())
             .mapError { error in
                 if error is DecodingError {
-                    return APIError.decodingError
+                    return APIError.notFound
                 } else {
                     return APIError.networkError(error)
                 }
