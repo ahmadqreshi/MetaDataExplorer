@@ -55,26 +55,6 @@ class MetadataService: ObservableObject {
     
     private func performRequest(_ request: URLRequest) -> AnyPublisher<VideoMetadata, APIError> {
         
-        URLSession.shared.dataTaskPublisher(for: request)
-            .map { data, response in
-                if let string = String(data: data, encoding: .utf8) {
-                    print("Response string: \(string)")
-                }
-                return data
-            }
-            .decode(type: VideoMetadata.self, decoder: JSONDecoder())
-            .sink(
-                receiveCompletion: { completion in
-                    if case let .failure(error) = completion {
-                        print("Error: \(error)")
-                    }
-                },
-                receiveValue: { value in
-                    print("Decoded:", value)
-                }
-            )
-            .store(in: &cancellables)
-        
         return URLSession.shared.dataTaskPublisher(for: request)
             .map(\.data)
             .decode(type: VideoMetadata.self, decoder: JSONDecoder())
@@ -86,22 +66,5 @@ class MetadataService: ObservableObject {
                 }
             }
             .eraseToAnyPublisher()
-//        return URLSession.shared.dataTaskPublisher(for: request)
-//            .map(\.data)
-//            .decode(type: VideoMetadata.self, decoder: JSONDecoder())
-//            .mapError { error in
-//                if case let DecodingError.typeMismatch(type, context) = error {
-//                    print("Type mismatch:", type, "context:", context.debugDescription, "codingPath:", context.codingPath)
-//                } else if case let DecodingError.keyNotFound(key, context) = error {
-//                    print("Missing key:", key, "context:", context.debugDescription)
-//                } else if case let DecodingError.valueNotFound(value, context) = error {
-//                    print("Value not found:", value, "context:", context.debugDescription)
-//                } else if case let DecodingError.dataCorrupted(context) = error {
-//                    print("Data corrupted:", context.debugDescription)
-//                }
-//                return APIError.decodingError
-//            }
-//            .eraseToAnyPublisher()
-        
     }
 }
